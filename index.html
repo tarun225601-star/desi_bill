@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Voice-OS | लाइव रेट बोर्ड</title>
+  <title>Mandi Live | Fal-Sabzi Wholesale Board</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: #090d16; color: #f8fafc; min-height: 100vh; padding: 16px; display: flex; justify-content: center; }
@@ -64,35 +64,34 @@
 <body>
   <div class="container">
     <header>
-      <h1>⚡ लाइव रेट बोर्ड</h1>
-      <p>रेट पर क्लिक करें — पूरी शॉप डिटेल खुलेगी</p>
+      <h1>⚡ Mandi Live Rate Board</h1>
+      <p>Sirf Fal & Sabzi Wholesale — rate par tap karein, shop detail khulegi</p>
     </header>
 
-    <div class="sync-note" id="syncStatus">Supabase LIVE सिंक चालू</div>
+    <div class="sync-note" id="syncStatus">Supabase LIVE sync check ho raha hai...</div>
 
     <div class="tabs">
-      <button class="tab-btn active" onclick="switchTab('board', this)">रेट बोर्ड</button>
-      <button class="tab-btn" onclick="switchTab('seller', this)">रेट अपडेट</button>
+      <button class="tab-btn active" onclick="switchTab('board', this)">Rate Board</button>
+      <button class="tab-btn" onclick="switchTab('seller', this)">Rate Update</button>
     </div>
 
     <div id="board" class="panel active">
       <div class="mode-switch">
-        <button class="mode-btn active" id="modeCustomer" onclick="setViewMode('customer')">ग्राहक रेट</button>
-        <button class="mode-btn" id="modeShopkeeper" onclick="setViewMode('shopkeeper')">होलसेल + दुकान</button>
+        <button class="mode-btn active" id="modeCustomer" onclick="setViewMode('customer')">Dukan Rate</button>
+        <button class="mode-btn" id="modeShopkeeper" onclick="setViewMode('shopkeeper')">Wholesale + Dukan</button>
       </div>
 
       <div class="card">
         <div class="mic-row">
-          <button id="micBtn" title="बोलें">🎤</button>
-          <input id="searchBox" style="margin-bottom:0;" placeholder="आइटम खोजें (सेब, अमरूद, चीनी)..." oninput="renderBoard()" />
+          <button id="micBtn" title="Bolein">🎤</button>
+          <input id="searchBox" style="margin-bottom:0;" placeholder="Fal / Sabzi khojein (Amrud, Seb, Tamatar)..." oninput="renderBoard()" />
         </div>
       </div>
 
       <div class="filters">
-        <button class="chip active" onclick="setCat('ALL', this)">सब</button>
-        <button class="chip" onclick="setCat('फल', this)">फल</button>
-        <button class="chip" onclick="setCat('सब्ज़ी', this)">सब्ज़ी</button>
-        <button class="chip" onclick="setCat('परचून', this)">परचून</button>
+        <button class="chip active" onclick="setCat('ALL', this)">Sab</button>
+        <button class="chip" onclick="setCat('फल', this)">Fal</button>
+        <button class="chip" onclick="setCat('सब्ज़ी', this)">Sabzi</button>
       </div>
 
       <div id="rateList"></div>
@@ -100,23 +99,22 @@
 
     <div id="seller" class="panel">
       <div class="card">
-        <input id="shopName" placeholder="दुकान / मंडी का नाम" />
-        <input id="shopPhone" type="tel" placeholder="WhatsApp नंबर (10 अंक)" />
+        <input id="shopName" placeholder="Mandi / Dukan ka naam (e.g. Faridabad Mandi)" />
+        <input id="shopPhone" type="tel" placeholder="WhatsApp number (10 digit)" />
         <select id="catSelect">
-          <option value="फल">फल</option>
-          <option value="सब्ज़ी">सब्ज़ी</option>
-          <option value="परचून">परचून</option>
+          <option value="फल">Fal</option>
+          <option value="सब्ज़ी">Sabzi</option>
         </select>
-        <input id="itemName" placeholder="आइटम का नाम (जैसे: सेब, अमरूद)" />
+        <input id="itemName" placeholder="Item name (e.g. Amrud, Seb, Pyaz)" />
         <div class="row-2">
-          <input id="wholesaleRate" type="number" placeholder="होलसेल रेट ₹" />
-          <input id="retailRate" type="number" placeholder="दुकान रेट ₹" />
+          <input id="wholesaleRate" type="number" placeholder="Wholesale rate ₹" />
+          <input id="retailRate" type="number" placeholder="Dukan rate ₹" />
         </div>
         <div class="row-2">
-          <input id="itemUnit" placeholder="यूनिट" value="किलो" />
-          <input id="itemStock" placeholder="स्टॉक" />
+          <input id="itemUnit" placeholder="Unit (kilo / peti / crate)" value="kilo" />
+          <input id="itemStock" placeholder="Stock (e.g. 500 kilo)" />
         </div>
-        <button class="btn-primary" onclick="saveRate()">लाइव रेट अपडेट करें</button>
+        <button class="btn-primary" onclick="saveRate()">Live Rate Update Karein</button>
       </div>
     </div>
   </div>
@@ -128,17 +126,17 @@
   <script type="module">
     import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
-    const SUPABASE_URL = 'https://tinnpdgnzteoltrysjax.supabase.co'; //[span_4](start_span)[span_4](end_span)
-    const SUPABASE_ANON_KEY = 'sb_publishable_x_TWreV14I3daOmV4Un4LA_dkLd0euy'; //[span_5](start_span)[span_5](end_span)
+    const SUPABASE_URL = 'https://tinnpdgnzteoltrysjax.supabase.co';[span_4](start_span)[span_4](end_span)
+    const SUPABASE_ANON_KEY = 'sb_publishable_x_TWreV14I3daOmV4Un4LA_dkLd0euy';[span_5](start_span)[span_5](end_span)
     const TABLE = 'live_market_rates';
-    const STORAGE_KEY = 'voice_os_click_rates_v1';
+    const STORAGE_KEY = 'voice_os_mandi_rates_v1';
 
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const seedRates = [
-      { id: 1, shop_name: 'शर्मा फ्रूट शॉप, फ़रीदाबाद', phone: '919971968060', category: 'फल', item_name: 'अमरूद', wholesale_rate: 35, retail_rate: 50, unit: 'किलो', stock: '400 किलो', updated_at: 'अभी' },
-      { id: 2, shop_name: 'गुप्ता फ्रूट्स, गुड़गांव', phone: '919876543210', category: 'फल', item_name: 'सेब', wholesale_rate: 95, retail_rate: 130, unit: 'किलो', stock: '250 किलो', updated_at: 'अभी' },
-      { id: 3, shop_name: 'बालाजी परचून स्टोर', phone: '919811112222', category: 'परचून', item_name: 'चीनी', wholesale_rate: 40, retail_rate: 45, unit: 'किलो', stock: '20 बोरी', updated_at: 'अभी' }
+      { id: 1, shop_name: 'Sharma Fruit Mandi, Faridabad', phone: '919971968060', category: 'फल', item_name: 'Amrud', wholesale_rate: 35, retail_rate: 50, unit: 'kilo', stock: '500 kilo', updated_at: 'Abhi' },
+      { id: 2, shop_name: 'Gupta Fruits, Gurgaon', phone: '919876543210', category: 'फल', item_name: 'Seb', wholesale_rate: 95, retail_rate: 130, unit: 'kilo', stock: '300 kilo', updated_at: 'Abhi' },
+      { id: 3, shop_name: 'NCR Sabzi Arhat', phone: '919811112222', category: 'सब्ज़ी', item_name: 'Tamatar', wholesale_rate: 22, retail_rate: 35, unit: 'kilo', stock: '20 crate', updated_at: 'Abhi' }
     ];
 
     let rates = [];
@@ -146,23 +144,32 @@
     let viewMode = 'customer';
     let editingId = null;
 
+    function filterMandiOnly(rows) {
+      return (rows || []).filter(r => r.category === 'फल' || r.category === 'सब्ज़ी');
+    }
+
     function loadLocal() {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(seedRates));
         return [...seedRates];
       }
-      return JSON.parse(raw);
+      return filterMandiOnly(JSON.parse(raw));
     }
 
     async function fetchRates() {
-      const { data, error } = await supabase.from(TABLE).select('*').order('updated_at', { ascending: false });
+      const { data, error } = await supabase
+        .from(TABLE)
+        .select('*')
+        .in('category', ['फल', 'सब्ज़ी'])
+        .order('updated_at', { ascending: false });
+
       if (error) {
-        document.getElementById('syncStatus').textContent = 'लोकल फ़ॉलबैक (टेबल/पॉलिसी चेक करें)';
+        document.getElementById('syncStatus').textContent = 'Local fallback (Supabase table/policy check karein)';
         rates = loadLocal();
       } else {
-        document.getElementById('syncStatus').textContent = 'Supabase LIVE सिंक चालू';
-        rates = data && data.length ? data : loadLocal();
+        document.getElementById('syncStatus').textContent = 'Supabase LIVE sync chalu (Fal & Sabzi)';
+        rates = data && data.length ? filterMandiOnly(data) : loadLocal();
       }
       renderBoard();
     }
@@ -197,11 +204,11 @@
       const item_name = document.getElementById('itemName').value.trim();
       const wholesale_rate = Number(document.getElementById('wholesaleRate').value) || Number(document.getElementById('retailRate').value);
       const retail_rate = Number(document.getElementById('retailRate').value) || wholesale_rate;
-      const unit = document.getElementById('itemUnit').value.trim() || 'किलो';
-      const stock = document.getElementById('itemStock').value.trim() || 'उपलब्ध';
+      const unit = document.getElementById('itemUnit').value.trim() || 'kilo';
+      const stock = document.getElementById('itemStock').value.trim() || 'Available';
 
       if (!shop_name || !item_name || (!wholesale_rate && !retail_rate)) {
-        return alert('दुकान का नाम, आइटम और रेट भरें।');
+        return alert('Mandi/dukan ka naam, item aur rate bharein.');
       }
 
       const payload = { shop_name, phone, category, item_name, wholesale_rate, retail_rate, unit, stock, updated_at: new Date().toISOString() };
@@ -213,15 +220,15 @@
       const { error } = await query;
       if (error) {
         payload.id = editingId || Date.now();
-        const local = loadLocal().filter(x => String(x.id) !== String(payload.id));
+        const local = filterMandiOnly(loadLocal()).filter(x => String(x.id) !== String(payload.id));
         local.unshift(payload);
         localStorage.setItem(STORAGE_KEY, JSON.stringify(local));
         rates = local;
         renderBoard();
-        alert('Supabase टेबल/पॉलिसी नहीं मिली, लोकल में सेव हो गया: ' + error.message);
+        alert('Supabase error, local mein save hua: ' + error.message);
       } else {
         await fetchRates();
-        alert('लाइव रेट अपडेट हो गया!');
+        alert('Live mandi rate update ho gaya!');
       }
 
       editingId = null;
@@ -233,20 +240,20 @@
       if (!r) return;
       const margin = (Number(r.retail_rate) || 0) - (Number(r.wholesale_rate) || 0);
       const activeRate = viewMode === 'shopkeeper' ? r.wholesale_rate : r.retail_rate;
-      const msg = encodeURIComponent(`📦 *ऑर्डर*\nदुकान: ${r.shop_name}\nआइटम: ${r.item_name}\nरेट: ₹${activeRate}/${r.unit}`);
+      const msg = encodeURIComponent(`📦 *Mandi Order*\nShop: ${r.shop_name}\nItem: ${r.item_name}\nRate: ₹${activeRate}/${r.unit}`);
 
       document.getElementById('sheetContent').innerHTML = `
         <h3>🏪 ${r.shop_name}</h3>
-        <p><strong>आइटम:</strong> ${r.item_name} (${r.category})</p>
-        <p><strong>होलसेल रेट:</strong> ₹${r.wholesale_rate}/${r.unit}</p>
-        <p><strong>दुकान रेट:</strong> ₹${r.retail_rate}/${r.unit}</p>
-        <p><strong>मार्जिन/बचत:</strong> ₹${margin}/${r.unit}</p>
-        <p><strong>स्टॉक:</strong> ${r.stock}</p>
-        <p><strong>फ़ोन:</strong> ${r.phone}</p>
+        <p><strong>Item:</strong> ${r.item_name} (${r.category === 'फल' ? 'Fal' : 'Sabzi'})</p>
+        <p><strong>Wholesale rate:</strong> ₹${r.wholesale_rate}/${r.unit}</p>
+        <p><strong>Dukan rate:</strong> ₹${r.retail_rate}/${r.unit}</p>
+        <p><strong>Margin:</strong> ₹${margin}/${r.unit}</p>
+        <p><strong>Stock:</strong> ${r.stock}</p>
+        <p><strong>Phone:</strong> ${r.phone}</p>
         <div class="sheet-actions">
-          <a class="sheet-btn btn-wa" style="text-align:center;text-decoration:none;" href="https://wa.me/${r.phone}?text=${msg}" target="_blank">WhatsApp ऑर्डर</a>
-          <button class="sheet-btn btn-edit" onclick="editItem('${r.id}')">बदलें</button>
-          <button class="sheet-btn btn-close" onclick="closeSheet()">बंद</button>
+          <a class="sheet-btn btn-wa" style="text-align:center;text-decoration:none;" href="https://wa.me/${r.phone}?text=${msg}" target="_blank">WhatsApp Order</a>
+          <button class="sheet-btn btn-edit" onclick="editItem('${r.id}')">Badlein</button>
+          <button class="sheet-btn btn-close" onclick="closeSheet()">Band</button>
         </div>
       `;
       document.getElementById('shopSheet').classList.add('open');
@@ -272,21 +279,21 @@
 
     window.renderBoard = () => {
       const q = document.getElementById('searchBox').value.trim().toLowerCase();
-      const list = rates.filter(r => {
+      const list = filterMandiOnly(rates).filter(r => {
         const catOk = currentCat === 'ALL' || r.category === currentCat;
-        const qOk = !q || String(r.item_name).toLowerCase().includes(q) || String(r.category).toLowerCase().includes(q);
+        const qOk = !q || String(r.item_name).toLowerCase().includes(q);
         return catOk && qOk;
       });
 
       const el = document.getElementById('rateList');
       if (!list.length) {
-        el.innerHTML = '<div class="card">कोई लाइव रेट नहीं मिला।</div>';
+        el.innerHTML = '<div class="card">Is filter mein koi fal/sabzi rate nahi mila.</div>';
         return;
       }
 
       el.innerHTML = list.map(r => {
         const priceHtml = viewMode === 'shopkeeper'
-          ? `<div class="ws-val">होलसेल ₹${r.wholesale_rate}/${r.unit}</div><div class="retail-val">दुकान ₹${r.retail_rate}/${r.unit}</div>`
+          ? `<div class="ws-val">Wholesale ₹${r.wholesale_rate}/${r.unit}</div><div class="retail-val">Dukan ₹${r.retail_rate}/${r.unit}</div>`
           : `<div class="retail-val">₹${r.retail_rate}/${r.unit}</div>`;
 
         return `
@@ -307,15 +314,15 @@
       rec.onend = () => micBtn.classList.remove('listening');
       rec.onresult = (e) => {
         const spoken = e.results[0][0].transcript;
-        if (/होलसेल|मंडी/i.test(spoken)) window.setViewMode('shopkeeper');
-        else if (/ग्राहक/i.test(spoken)) window.setViewMode('customer');
-        document.getElementById('searchBox').value = spoken.replace(/रेट|भाव|दिखाओ|का|के|होलसेल|ग्राहक/gi, '').trim();
+        if (/wholesale|mandi|holsale/i.test(spoken)) window.setViewMode('shopkeeper');
+        else if (/dukan|grahak/i.test(spoken)) window.setViewMode('customer');
+        document.getElementById('searchBox').value = spoken.replace(/rate|bhav|dikhao|ka|ke|wholesale|dukan|mandi/gi, '').trim();
         window.renderBoard();
       };
       micBtn.onclick = () => rec.start();
     }
 
-    supabase.channel('rates-live')
+    supabase.channel('mandi-rates-live')
       .on('postgres_changes', { event: '*', schema: 'public', table: TABLE }, () => fetchRates())
       .subscribe();
 
