@@ -3,193 +3,323 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Voice-OS | बोलकर पर्ची बनाओ</title>
+  <title>Voice-OS | लाइव रेट बोर्ड</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: #0f172a; color: #f8fafc; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 20px; }
-    .container { width: 100%; max-width: 420px; }
-    header { text-align: center; margin-bottom: 24px; }
-    header h1 { font-size: 1.5rem; color: #38bdf8; }
-    header p { font-size: 0.9rem; color: #94a3b8; margin-top: 4px; }
+    body { background: #090d16; color: #f8fafc; min-height: 100vh; padding: 16px; display: flex; justify-content: center; }
+    .container { width: 100%; max-width: 480px; }
+    header { text-align: center; margin-bottom: 12px; }
+    header h1 { font-size: 1.45rem; color: #38bdf8; }
+    header p { font-size: 0.85rem; color: #94a3b8; margin-top: 3px; }
 
-    .mic-section { display: flex; flex-direction: column; align-items: center; margin: 20px 0; }
-    #micBtn {
-      width: 110px; height: 110px; border-radius: 50%; border: none;
-      background: linear-gradient(135deg, #0284c7, #38bdf8); color: white;
-      font-size: 2.5rem; cursor: pointer; box-shadow: 0 0 25px rgba(56, 189, 248, 0.4);
-      transition: transform 0.2s, background 0.2s;
-    }
-    #micBtn:active { transform: scale(0.95); }
-    #micBtn.listening { background: linear-gradient(135deg, #dc2626, #f87171); animation: pulse 1.2s infinite; }
-    @keyframes pulse {
-      0% { box-shadow: 0 0 0 0 rgba(248, 113, 113, 0.7); }
-      70% { box-shadow: 0 0 0 20px rgba(248, 113, 113, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(248, 113, 113, 0); }
-    }
-    #status { margin-top: 12px; font-size: 0.95rem; color: #cbd5e1; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 10px; }
+    .tab-btn { flex: 1; padding: 10px; border: 1px solid #334155; background: #111827; color: #cbd5e1; border-radius: 10px; font-weight: 700; cursor: pointer; }
+    .tab-btn.active { background: #0284c7; color: #fff; border-color: #38bdf8; }
 
-    .card {
-      background: #1e293b; border-radius: 14px; padding: 16px; margin-top: 16px;
-      border: 1px solid #334155;
-    }
-    .card label { font-size: 0.85rem; color: #94a3b8; display: block; margin-bottom: 6px; }
-    textarea, input {
-      width: 100%; background: #0f172a; color: #f8fafc; border: 1px solid #475569;
-      border-radius: 8px; padding: 10px; font-size: 1rem; margin-bottom: 12px;
-    }
-    textarea { min-height: 90px; resize: vertical; }
+    .mode-switch { display: flex; background: #1e293b; border-radius: 10px; padding: 4px; margin-bottom: 10px; border: 1px solid #334155; }
+    .mode-btn { flex: 1; padding: 8px; border: none; border-radius: 8px; background: transparent; color: #94a3b8; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+    .mode-btn.active { background: #22c55e; color: #052e16; }
 
-    .row { display: flex; gap: 10px; }
-    button.action-btn {
-      flex: 1; padding: 12px; border: none; border-radius: 10px; font-size: 0.95rem;
-      font-weight: 600; cursor: pointer;
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card { background: #111827; border: 1px solid #1e293b; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+    .mic-row { display: flex; gap: 8px; align-items: center; }
+    #micBtn { width: 52px; height: 52px; border-radius: 50%; border: none; background: linear-gradient(135deg, #0284c7, #38bdf8); color: #fff; font-size: 1.4rem; cursor: pointer; flex-shrink: 0; }
+    #micBtn.listening { background: #dc2626; }
+    input, select { width: 100%; background: #090d16; border: 1px solid #334155; color: #f8fafc; padding: 10px; border-radius: 8px; font-size: 0.95rem; margin-bottom: 8px; }
+    .row-2 { display: flex; gap: 8px; }
+    .row-2 input { flex: 1; }
+    .btn-primary { width: 100%; padding: 12px; border: none; border-radius: 8px; background: #22c55e; color: #052e16; font-weight: 800; cursor: pointer; }
+
+    .filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .chip { padding: 6px 12px; border-radius: 999px; border: 1px solid #334155; background: #1e293b; color: #e2e8f0; font-size: 0.8rem; cursor: pointer; }
+    .chip.active { background: #38bdf8; color: #090d16; font-weight: 700; }
+
+    .rate-row {
+      width: 100%; background: #0f172a; border: 1px solid #1e293b; border-left: 4px solid #22c55e;
+      border-radius: 10px; padding: 14px; margin-bottom: 8px; display: flex; justify-content: space-between;
+      align-items: center; cursor: pointer; text-align: left; color: #f8fafc;
     }
+    .rate-row:active { transform: scale(0.99); }
+    .item-title { font-size: 1.05rem; font-weight: 700; }
+    .live-tag { font-size: 0.72rem; color: #4ade80; font-weight: 700; margin-left: 6px; }
+    .price-pill { text-align: right; }
+    .retail-val { font-size: 1.15rem; font-weight: 800; color: #4ade80; }
+    .ws-val { font-size: 0.82rem; color: #fbbf24; font-weight: 700; }
+
+    .sheet-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.72); display: none; align-items: flex-end; justify-content: center; z-index: 50; }
+    .sheet-backdrop.open { display: flex; }
+    .sheet { width: 100%; max-width: 480px; background: #111827; border-top: 2px solid #38bdf8; border-radius: 18px 18px 0 0; padding: 18px; }
+    .sheet h3 { font-size: 1.15rem; color: #38bdf8; margin-bottom: 10px; }
+    .sheet p { font-size: 0.92rem; color: #e2e8f0; margin-bottom: 6px; }
+    .sheet-actions { display: flex; gap: 8px; margin-top: 14px; }
+    .sheet-btn { flex: 1; padding: 11px; border: none; border-radius: 9px; font-weight: 800; cursor: pointer; }
     .btn-wa { background: #22c55e; color: #052e16; }
-    .btn-save { background: #3b82f6; color: white; }
-    .btn-clear { background: #334155; color: #e2e8f0; margin-top: 8px; width: 100%; }
-
-    .history { margin-top: 20px; }
-    .history h3 { font-size: 1rem; color: #94a3b8; margin-bottom: 10px; }
-    .bill-item {
-      background: #1e293b; padding: 12px; border-radius: 10px; margin-bottom: 8px;
-      border-left: 4px solid #38bdf8; font-size: 0.9rem;
-    }
-    .bill-item .meta { font-size: 0.75rem; color: #94a3b8; margin-bottom: 4px; }
+    .btn-edit { background: #334155; color: #fff; }
+    .btn-close { background: #090d16; color: #94a3b8; border: 1px solid #334155; }
+    .sync-note { font-size: 0.78rem; color: #4ade80; text-align: center; margin-bottom: 8px; }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <h1>🎙️ Voice-OS</h1>
-      <p>अपनी भाषा में बोलो — पर्ची और ऑर्डर तैयार</p>
+      <h1>⚡ लाइव रेट बोर्ड</h1>
+      <p>रेट पर क्लिक करें — पूरी शॉप डिटेल खुलेगी</p>
     </header>
 
-    <div class="mic-section">
-      <button id="micBtn" title="बोलने के लिए दबाएं">🎤</button>
-      <div id="status">माइक दबाकर हिंदी या इंग्लिश में बोलो</div>
+    <div class="sync-note" id="syncStatus">Supabase LIVE सिंक चालू</div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('board', this)">रेट बोर्ड</button>
+      <button class="tab-btn" onclick="switchTab('seller', this)">रेट अपडेट</button>
     </div>
 
-    <div class="card">
-      <label for="customerPhone">ग्राहक / सप्लायर का WhatsApp नंबर (ऑप्शनल):</label>
-      <input type="tel" id="customerPhone" placeholder="जैसे: 9876543210" />
-
-      <label for="billText">बोलकर लिखी गई पर्ची / ऑर्डर:</label>
-      <textarea id="billText" placeholder="यहाँ आपकी बोली हुई पर्ची दिखाई देगी..."></textarea>
-
-      <div class="row">
-        <button class="action-btn btn-save" id="saveBtn">💾 सेव करें</button>
-        <button class="action-btn btn-wa" id="waBtn">📲 WhatsApp भेजें</button>
+    <div id="board" class="panel active">
+      <div class="mode-switch">
+        <button class="mode-btn active" id="modeCustomer" onclick="setViewMode('customer')">ग्राहक रेट</button>
+        <button class="mode-btn" id="modeShopkeeper" onclick="setViewMode('shopkeeper')">होलसेल + दुकान</button>
       </div>
-      <button class="action-btn btn-clear" id="clearBtn">साफ़ करें</button>
+
+      <div class="card">
+        <div class="mic-row">
+          <button id="micBtn" title="बोलें">🎤</button>
+          <input id="searchBox" style="margin-bottom:0;" placeholder="आइटम खोजें (सेब, अमरूद, चीनी)..." oninput="renderBoard()" />
+        </div>
+      </div>
+
+      <div class="filters">
+        <button class="chip active" onclick="setCat('ALL', this)">सब</button>
+        <button class="chip" onclick="setCat('फल', this)">फल</button>
+        <button class="chip" onclick="setCat('सब्ज़ी', this)">सब्ज़ी</button>
+        <button class="chip" onclick="setCat('परचून', this)">परचून</button>
+      </div>
+
+      <div id="rateList"></div>
     </div>
 
-    <div class="history">
-      <h3>आज की सेव की गई पर्चियाँ</h3>
-      <div id="historyList"></div>
+    <div id="seller" class="panel">
+      <div class="card">
+        <input id="shopName" placeholder="दुकान / मंडी का नाम" />
+        <input id="shopPhone" type="tel" placeholder="WhatsApp नंबर (10 अंक)" />
+        <select id="catSelect">
+          <option value="फल">फल</option>
+          <option value="सब्ज़ी">सब्ज़ी</option>
+          <option value="परचून">परचून</option>
+        </select>
+        <input id="itemName" placeholder="आइटम का नाम (जैसे: सेब, अमरूद)" />
+        <div class="row-2">
+          <input id="wholesaleRate" type="number" placeholder="होलसेल रेट ₹" />
+          <input id="retailRate" type="number" placeholder="दुकान रेट ₹" />
+        </div>
+        <div class="row-2">
+          <input id="itemUnit" placeholder="यूनिट" value="किलो" />
+          <input id="itemStock" placeholder="स्टॉक" />
+        </div>
+        <button class="btn-primary" onclick="saveRate()">लाइव रेट अपडेट करें</button>
+      </div>
     </div>
   </div>
 
-  <script>
-    const micBtn = document.getElementById('micBtn');
-    const status = document.getElementById('status');
-    const billText = document.getElementById('billText');
-    const customerPhone = document.getElementById('customerPhone');
-    const saveBtn = document.getElementById('saveBtn');
-    const waBtn = document.getElementById('waBtn');
-    const clearBtn = document.getElementById('clearBtn');
-    const historyList = document.getElementById('historyList');
+  <div class="sheet-backdrop" id="shopSheet" onclick="if(event.target===this) closeSheet()">
+    <div class="sheet" id="sheetContent"></div>
+  </div>
 
-    // Web Speech API Setup
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    let recognition;
-    let isListening = false;
+  <script type="module">
+    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
-    if (SpeechRecognition) {
-      recognition = new SpeechRecognition();
-      recognition.lang = 'hi-IN'; // हिंदी-इंडिया के लिए
-      recognition.interimResults = true;
-      recognition.continuous = false;
+    const SUPABASE_URL = 'https://tinnpdgnzteoltrysjax.supabase.co'; //[span_4](start_span)[span_4](end_span)
+    const SUPABASE_ANON_KEY = 'sb_publishable_x_TWreV14I3daOmV4Un4LA_dkLd0euy'; //[span_5](start_span)[span_5](end_span)
+    const TABLE = 'live_market_rates';
+    const STORAGE_KEY = 'voice_os_click_rates_v1';
 
-      recognition.onstart = () => {
-        isListening = true;
-        micBtn.classList.add('listening');
-        status.textContent = 'सुन रहा हूँ... बोलिए';
-      };
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-      recognition.onresult = (event) => {
-        let transcript = '';
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          transcript += event.results[i][0].transcript;
-        }
-        billText.value = transcript;
-      };
+    const seedRates = [
+      { id: 1, shop_name: 'शर्मा फ्रूट शॉप, फ़रीदाबाद', phone: '919971968060', category: 'फल', item_name: 'अमरूद', wholesale_rate: 35, retail_rate: 50, unit: 'किलो', stock: '400 किलो', updated_at: 'अभी' },
+      { id: 2, shop_name: 'गुप्ता फ्रूट्स, गुड़गांव', phone: '919876543210', category: 'फल', item_name: 'सेब', wholesale_rate: 95, retail_rate: 130, unit: 'किलो', stock: '250 किलो', updated_at: 'अभी' },
+      { id: 3, shop_name: 'बालाजी परचून स्टोर', phone: '919811112222', category: 'परचून', item_name: 'चीनी', wholesale_rate: 40, retail_rate: 45, unit: 'किलो', stock: '20 बोरी', updated_at: 'अभी' }
+    ];
 
-      recognition.onerror = (event) => {
-        status.textContent = 'दिक्कत आई: ' + event.error;
-      };
+    let rates = [];
+    let currentCat = 'ALL';
+    let viewMode = 'customer';
+    let editingId = null;
 
-      recognition.onend = () => {
-        isListening = false;
-        micBtn.classList.remove('listening');
-        status.textContent = 'पर्ची तैयार! दोबारा बोलने के लिए माइक दबाएं';
-      };
-    } else {
-      status.textContent = 'आपका ब्राउज़र वॉइस इनपुट सपोर्ट नहीं करता (Chrome इस्तेमाल करें)।';
-      micBtn.disabled = true;
-    }
-
-    micBtn.addEventListener('click', () => {
-      if (!recognition) return;
-      if (isListening) {
-        recognition.stop();
-      } else {
-        recognition.start();
+    function loadLocal() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(seedRates));
+        return [...seedRates];
       }
-    });
-
-    // Save to LocalStorage
-    function loadHistory() {
-      const bills = JSON.parse(localStorage.getItem('voice_os_bills') || '[]');
-      historyList.innerHTML = bills.map(b => `
-        <div class="bill-item">
-          <div class="meta">${b.time} ${b.phone ? '• ' + b.phone : ''}</div>
-          <div>${b.text}</div>
-        </div>
-      `).join('');
+      return JSON.parse(raw);
     }
 
-    saveBtn.addEventListener('click', () => {
-      const text = billText.value.trim();
-      if (!text) return alert('पहले बोलकर या लिखकर कुछ भरें!');
-      const bills = JSON.parse(localStorage.getItem('voice_os_bills') || '[]');
-      bills.unshift({
-        time: new Date().toLocaleTimeString('hi-IN', { hour: '2-digit', minute: '2-digit' }),
-        phone: customerPhone.value.trim(),
-        text
+    async function fetchRates() {
+      const { data, error } = await supabase.from(TABLE).select('*').order('updated_at', { ascending: false });
+      if (error) {
+        document.getElementById('syncStatus').textContent = 'लोकल फ़ॉलबैक (टेबल/पॉलिसी चेक करें)';
+        rates = loadLocal();
+      } else {
+        document.getElementById('syncStatus').textContent = 'Supabase LIVE सिंक चालू';
+        rates = data && data.length ? data : loadLocal();
+      }
+      renderBoard();
+    }
+
+    window.setViewMode = (mode) => {
+      viewMode = mode;
+      document.getElementById('modeCustomer').classList.toggle('active', mode === 'customer');
+      document.getElementById('modeShopkeeper').classList.toggle('active', mode === 'shopkeeper');
+      renderBoard();
+    };
+
+    window.switchTab = (tabId, btn) => {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      btn.classList.add('active');
+      if (tabId === 'board') renderBoard();
+    };
+
+    window.setCat = (cat, btn) => {
+      currentCat = cat;
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      renderBoard();
+    };
+
+    window.saveRate = async () => {
+      const shop_name = document.getElementById('shopName').value.trim();
+      const digits = document.getElementById('shopPhone').value.replace(/\D/g, '');
+      const phone = digits.length === 10 ? '91' + digits : (digits || '919971968060');
+      const category = document.getElementById('catSelect').value;
+      const item_name = document.getElementById('itemName').value.trim();
+      const wholesale_rate = Number(document.getElementById('wholesaleRate').value) || Number(document.getElementById('retailRate').value);
+      const retail_rate = Number(document.getElementById('retailRate').value) || wholesale_rate;
+      const unit = document.getElementById('itemUnit').value.trim() || 'किलो';
+      const stock = document.getElementById('itemStock').value.trim() || 'उपलब्ध';
+
+      if (!shop_name || !item_name || (!wholesale_rate && !retail_rate)) {
+        return alert('दुकान का नाम, आइटम और रेट भरें।');
+      }
+
+      const payload = { shop_name, phone, category, item_name, wholesale_rate, retail_rate, unit, stock, updated_at: new Date().toISOString() };
+
+      const query = editingId
+        ? supabase.from(TABLE).update(payload).eq('id', editingId)
+        : supabase.from(TABLE).insert(payload);
+
+      const { error } = await query;
+      if (error) {
+        payload.id = editingId || Date.now();
+        const local = loadLocal().filter(x => String(x.id) !== String(payload.id));
+        local.unshift(payload);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(local));
+        rates = local;
+        renderBoard();
+        alert('Supabase टेबल/पॉलिसी नहीं मिली, लोकल में सेव हो गया: ' + error.message);
+      } else {
+        await fetchRates();
+        alert('लाइव रेट अपडेट हो गया!');
+      }
+
+      editingId = null;
+      window.switchTab('board', document.querySelector('.tab-btn'));
+    };
+
+    window.openShopDetail = (id) => {
+      const r = rates.find(x => String(x.id) === String(id));
+      if (!r) return;
+      const margin = (Number(r.retail_rate) || 0) - (Number(r.wholesale_rate) || 0);
+      const activeRate = viewMode === 'shopkeeper' ? r.wholesale_rate : r.retail_rate;
+      const msg = encodeURIComponent(`📦 *ऑर्डर*\nदुकान: ${r.shop_name}\nआइटम: ${r.item_name}\nरेट: ₹${activeRate}/${r.unit}`);
+
+      document.getElementById('sheetContent').innerHTML = `
+        <h3>🏪 ${r.shop_name}</h3>
+        <p><strong>आइटम:</strong> ${r.item_name} (${r.category})</p>
+        <p><strong>होलसेल रेट:</strong> ₹${r.wholesale_rate}/${r.unit}</p>
+        <p><strong>दुकान रेट:</strong> ₹${r.retail_rate}/${r.unit}</p>
+        <p><strong>मार्जिन/बचत:</strong> ₹${margin}/${r.unit}</p>
+        <p><strong>स्टॉक:</strong> ${r.stock}</p>
+        <p><strong>फ़ोन:</strong> ${r.phone}</p>
+        <div class="sheet-actions">
+          <a class="sheet-btn btn-wa" style="text-align:center;text-decoration:none;" href="https://wa.me/${r.phone}?text=${msg}" target="_blank">WhatsApp ऑर्डर</a>
+          <button class="sheet-btn btn-edit" onclick="editItem('${r.id}')">बदलें</button>
+          <button class="sheet-btn btn-close" onclick="closeSheet()">बंद</button>
+        </div>
+      `;
+      document.getElementById('shopSheet').classList.add('open');
+    };
+
+    window.closeSheet = () => document.getElementById('shopSheet').classList.remove('open');
+
+    window.editItem = (id) => {
+      const r = rates.find(x => String(x.id) === String(id));
+      if (!r) return;
+      editingId = r.id;
+      closeSheet();
+      document.getElementById('shopName').value = r.shop_name;
+      document.getElementById('shopPhone').value = String(r.phone).replace(/^91/, '');
+      document.getElementById('catSelect').value = r.category;
+      document.getElementById('itemName').value = r.item_name;
+      document.getElementById('wholesaleRate').value = r.wholesale_rate;
+      document.getElementById('retailRate').value = r.retail_rate;
+      document.getElementById('itemUnit').value = r.unit;
+      document.getElementById('itemStock').value = r.stock;
+      window.switchTab('seller', document.querySelectorAll('.tab-btn')[1]);
+    };
+
+    window.renderBoard = () => {
+      const q = document.getElementById('searchBox').value.trim().toLowerCase();
+      const list = rates.filter(r => {
+        const catOk = currentCat === 'ALL' || r.category === currentCat;
+        const qOk = !q || String(r.item_name).toLowerCase().includes(q) || String(r.category).toLowerCase().includes(q);
+        return catOk && qOk;
       });
-      localStorage.setItem('voice_os_bills', JSON.stringify(bills.slice(0, 20)));
-      loadHistory();
-      status.textContent = 'पर्ची फ़ोन में सेव हो गई!';
-    });
 
-    // WhatsApp Share
-    waBtn.addEventListener('click', () => {
-      const text = billText.value.trim();
-      if (!text) return alert('पहले पर्ची तैयार करें!');
-      const msg = encodeURIComponent(`🧾 *Voice-OS पर्ची / ऑर्डर:*\n${text}\n\n_(Voice-OS द्वारा भेजा गया)_`);
-      let phone = customerPhone.value.replace(/\D/g, '');
-      if (phone.length === 10) phone = '91' + phone;
-      const url = phone ? `https://wa.me/${phone}?text=${msg}` : `https://wa.me/?text=${msg}`;
-      window.open(url, '_blank');
-    });
+      const el = document.getElementById('rateList');
+      if (!list.length) {
+        el.innerHTML = '<div class="card">कोई लाइव रेट नहीं मिला।</div>';
+        return;
+      }
 
-    clearBtn.addEventListener('click', () => {
-      billText.value = '';
-      customerPhone.value = '';
-      status.textContent = 'माइक दबाकर नया ऑर्डर बोलो';
-    });
+      el.innerHTML = list.map(r => {
+        const priceHtml = viewMode === 'shopkeeper'
+          ? `<div class="ws-val">होलसेल ₹${r.wholesale_rate}/${r.unit}</div><div class="retail-val">दुकान ₹${r.retail_rate}/${r.unit}</div>`
+          : `<div class="retail-val">₹${r.retail_rate}/${r.unit}</div>`;
 
-    loadHistory();
+        return `
+          <button class="rate-row" onclick="openShopDetail('${r.id}')">
+            <div><span class="item-title">${r.item_name}</span><span class="live-tag">● LIVE</span></div>
+            <div class="price-pill">${priceHtml}</div>
+          </button>
+        `;
+      }).join('');
+    };
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRecognition) {
+      const rec = new SpeechRecognition();
+      rec.lang = 'hi-IN';
+      const micBtn = document.getElementById('micBtn');
+      rec.onstart = () => micBtn.classList.add('listening');
+      rec.onend = () => micBtn.classList.remove('listening');
+      rec.onresult = (e) => {
+        const spoken = e.results[0][0].transcript;
+        if (/होलसेल|मंडी/i.test(spoken)) window.setViewMode('shopkeeper');
+        else if (/ग्राहक/i.test(spoken)) window.setViewMode('customer');
+        document.getElementById('searchBox').value = spoken.replace(/रेट|भाव|दिखाओ|का|के|होलसेल|ग्राहक/gi, '').trim();
+        window.renderBoard();
+      };
+      micBtn.onclick = () => rec.start();
+    }
+
+    supabase.channel('rates-live')
+      .on('postgres_changes', { event: '*', schema: 'public', table: TABLE }, () => fetchRates())
+      .subscribe();
+
+    fetchRates();
   </script>
 </body>
 </html>
