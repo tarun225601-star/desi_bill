@@ -3,373 +3,397 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mandi Live | Fal-Sabzi Wholesale Board</title>
+  <title>लोडशेयर - पार्ट लोड मैप ऐप</title>
+  <!-- Free Leaflet Map CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: #090d16; color: #f8fafc; min-height: 100vh; padding: 16px; display: flex; justify-content: center; }
-    .container { width: 100%; max-width: 480px; }
-    header { text-align: center; margin-bottom: 12px; }
-    header h1 { font-size: 1.45rem; color: #38bdf8; }
-    header p { font-size: 0.85rem; color: #94a3b8; margin-top: 3px; }
-
-    .tabs { display: flex; gap: 8px; margin-bottom: 10px; }
-    .tab-btn { flex: 1; padding: 10px; border: 1px solid #334155; background: #111827; color: #cbd5e1; border-radius: 10px; font-weight: 700; cursor: pointer; }
-    .tab-btn.active { background: #0284c7; color: #fff; border-color: #38bdf8; }
-
-    .mode-switch { display: flex; background: #1e293b; border-radius: 10px; padding: 4px; margin-bottom: 10px; border: 1px solid #334155; }
-    .mode-btn { flex: 1; padding: 8px; border: none; border-radius: 8px; background: transparent; color: #94a3b8; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
-    .mode-btn.active { background: #22c55e; color: #052e16; }
-
-    .panel { display: none; }
-    .panel.active { display: block; }
-
-    .card { background: #111827; border: 1px solid #1e293b; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
-    .mic-row { display: flex; gap: 8px; align-items: center; }
-    #micBtn { width: 52px; height: 52px; border-radius: 50%; border: none; background: linear-gradient(135deg, #0284c7, #38bdf8); color: #fff; font-size: 1.4rem; cursor: pointer; flex-shrink: 0; }
-    #micBtn.listening { background: #dc2626; }
-    input, select { width: 100%; background: #090d16; border: 1px solid #334155; color: #f8fafc; padding: 10px; border-radius: 8px; font-size: 0.95rem; margin-bottom: 8px; }
-    .row-2 { display: flex; gap: 8px; }
-    .row-2 input { flex: 1; }
-    .btn-primary { width: 100%; padding: 12px; border: none; border-radius: 8px; background: #22c55e; color: #052e16; font-weight: 800; cursor: pointer; }
-
-    .filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
-    .chip { padding: 6px 12px; border-radius: 999px; border: 1px solid #334155; background: #1e293b; color: #e2e8f0; font-size: 0.8rem; cursor: pointer; }
-    .chip.active { background: #38bdf8; color: #090d16; font-weight: 700; }
-
-    .rate-row {
-      width: 100%; background: #0f172a; border: 1px solid #1e293b; border-left: 4px solid #22c55e;
-      border-radius: 10px; padding: 14px; margin-bottom: 8px; display: flex; justify-content: space-between;
-      align-items: center; cursor: pointer; text-align: left; color: #f8fafc;
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #f2f4f7; color: #1d2939; }
+    header {
+      background: #0f766e; color: #fff; padding: 14px 16px;
+      text-align: center; position: sticky; top: 0; z-index: 1000;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
     }
-    .rate-row:active { transform: scale(0.99); }
-    .item-title { font-size: 1.05rem; font-weight: 700; }
-    .live-tag { font-size: 0.72rem; color: #4ade80; font-weight: 700; margin-left: 6px; }
-    .price-pill { text-align: right; }
-    .retail-val { font-size: 1.15rem; font-weight: 800; color: #4ade80; }
-    .ws-val { font-size: 0.82rem; color: #fbbf24; font-weight: 700; }
+    header h1 { margin: 0; font-size: 19px; }
+    header p { margin: 3px 0 0; font-size: 12px; opacity: 0.9; }
 
-    .sheet-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.72); display: none; align-items: flex-end; justify-content: center; z-index: 50; }
-    .sheet-backdrop.open { display: flex; }
-    .sheet { width: 100%; max-width: 480px; background: #111827; border-top: 2px solid #38bdf8; border-radius: 18px 18px 0 0; padding: 18px; }
-    .sheet h3 { font-size: 1.15rem; color: #38bdf8; margin-bottom: 10px; }
-    .sheet p { font-size: 0.92rem; color: #e2e8f0; margin-bottom: 6px; }
-    .sheet-actions { display: flex; gap: 8px; margin-top: 14px; }
-    .sheet-btn { flex: 1; padding: 11px; border: none; border-radius: 9px; font-weight: 800; cursor: pointer; }
-    .btn-wa { background: #22c55e; color: #052e16; }
-    .btn-edit { background: #334155; color: #fff; }
-    .btn-close { background: #090d16; color: #94a3b8; border: 1px solid #334155; }
-    .sync-note { font-size: 0.78rem; color: #4ade80; text-align: center; margin-bottom: 8px; }
+    .tabs {
+      display: flex; background: #fff; border-bottom: 1px solid #d0d5dd;
+      position: sticky; top: 60px; z-index: 999;
+    }
+    .tab-btn {
+      flex: 1; padding: 12px; border: none; background: #fff;
+      font-size: 14px; font-weight: 700; color: #475467; cursor: pointer;
+    }
+    .tab-btn.active {
+      color: #0f766e; border-bottom: 3px solid #0f766e; background: #f0fdfa;
+    }
+
+    .container { max-width: 540px; margin: 0 auto; padding: 12px; }
+    .card {
+      background: #fff; border-radius: 12px; padding: 14px;
+      margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+    label { display: block; font-size: 13px; font-weight: 600; margin: 10px 0 4px; }
+    input, select {
+      width: 100%; padding: 10px 12px; border: 1px solid #d0d5dd;
+      border-radius: 8px; font-size: 15px; background: #fff;
+    }
+    .row { display: flex; gap: 10px; }
+    .row > div { flex: 1; }
+
+    #pickMap, #driverMap {
+      width: 100%; height: 220px; border-radius: 10px;
+      border: 1px solid #cbd5e1; margin-top: 8px; z-index: 1;
+    }
+    #driverMap { height: 260px; }
+
+    .btn-gps {
+      width: 100%; margin-top: 8px; padding: 9px; border: 1px solid #0f766e;
+      border-radius: 8px; background: #f0fdfa; color: #0f766e;
+      font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .btn-primary {
+      width: 100%; margin-top: 14px; padding: 12px; border: none;
+      border-radius: 8px; background: #0f766e; color: #fff;
+      font-size: 16px; font-weight: 700; cursor: pointer;
+    }
+    .gps-status { font-size: 12px; color: #047857; margin-top: 5px; font-weight: 600; }
+
+    .summary-box {
+      background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 10px;
+      padding: 10px 12px; margin-bottom: 12px; font-size: 14px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .summary-box b { color: #065f46; font-size: 16px; }
+
+    .load-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 6px;
+    }
+    .route-badge {
+      background: #e0f2fe; color: #0369a1; font-weight: 700;
+      font-size: 12px; padding: 4px 8px; border-radius: 6px;
+    }
+    .budget { font-size: 18px; font-weight: 800; color: #047857; }
+    .meta { font-size: 13px; color: #475467; margin: 4px 0; }
+    .actions { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+    .btn-call, .btn-wa, .btn-nav, .btn-del {
+      flex: 1; text-align: center; padding: 9px 6px; border-radius: 8px;
+      text-decoration: none; font-size: 12px; font-weight: 700; border: none; cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-call { background: #1d4ed8; color: #fff; }
+    .btn-wa { background: #16a34a; color: #fff; }
+    .btn-nav { background: #f59e0b; color: #111827; }
+    .btn-del { background: #fee2e2; color: #b91c1c; flex: 0.4; }
+
+    .hidden { display: none; }
+    .empty { text-align: center; color: #667085; padding: 25px 10px; font-size: 14px; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1>⚡ Mandi Live Rate Board</h1>
-      <p>Sirf Fal & Sabzi Wholesale — rate par tap karein, shop detail khulegi</p>
-    </header>
 
-    <div class="sync-note" id="syncStatus">Local / Mandi Live ready</div>
+<header>
+  <h1>🚚 लोडशेयर मैप (Part-Load)</h1>
+  <p>मैप पर लोकेशन देखो • रास्ता भरते चलो</p>
+</header>
 
-    <div class="tabs">
-      <button class="tab-btn active" id="tabBoardBtn" type="button" onclick="switchTab('board')">Rate Board</button>
-      <button class="tab-btn" id="tabSellerBtn" type="button" onclick="switchTab('seller')">Rate Update</button>
-    </div>
+<div class="tabs">
+  <button class="tab-btn active" id="tabAdd" onclick="switchTab('add')">📦 लोड डालें (दुकानदार)</button>
+  <button class="tab-btn" id="tabList" onclick="switchTab('list')">🗺️ मैप & लोड (ड्राइवर)</button>
+</div>
 
-    <div id="board" class="panel active">
-      <div class="mode-switch">
-        <button class="mode-btn active" id="modeCustomer" type="button" onclick="setViewMode('customer')">Dukan Rate</button>
-        <button class="mode-btn" id="modeShopkeeper" type="button" onclick="setViewMode('shopkeeper')">Wholesale + Dukan</button>
-      </div>
-
-      <div class="card">
-        <div class="mic-row">
-          <button id="micBtn" type="button" title="Bolein">🎤</button>
-          <input id="searchBox" style="margin-bottom:0;" placeholder="Fal / Sabzi khojein (Amrud, Seb, Tamatar)..." oninput="renderBoard()" />
+<div class="container">
+  <!-- TAB 1: ADD LOAD -->
+  <div id="sectionAdd">
+    <div class="card">
+      <h3 style="margin:0 0 4px; font-size:16px;">नया सामान लोड डालें</h3>
+      <form id="loadForm">
+        <div class="row">
+          <div>
+            <label>कहाँ से (Pickup जगह)</label>
+            <input type="text" id="from" placeholder="जैसे: NIT फरीदाबाद" required />
+          </div>
+          <div>
+            <label>कहाँ तक (Drop जगह)</label>
+            <input type="text" id="to" placeholder="जैसे: दिल्ली / गुड़गांव" required />
+          </div>
         </div>
-      </div>
 
-      <div class="filters">
-        <button class="chip active" type="button" onclick="setCat('ALL', this)">Sab</button>
-        <button class="chip" type="button" onclick="setCat('फल', this)">Fal</button>
-        <button class="chip" type="button" onclick="setCat('सब्ज़ी', this)">Sabzi</button>
-      </div>
+        <label>📍 मैप पर सही पिकअप पिन लगाएं (मैप पर टैप करें)</label>
+        <button type="button" class="btn-gps" onclick="getMyLocation()">🎯 मेरी अभी की लोकेशन (GPS) उठाएं</button>
+        <div id="pickMap"></div>
+        <div class="gps-status" id="coordText">पिन सेट है: 28.4089, 77.3178 (फरीदाबाद)</div>
 
-      <div id="rateList"></div>
-    </div>
+        <label>सामान का विवरण</label>
+        <input type="text" id="item" placeholder="जैसे: 4 डिब्बे, हार्डवेयर, 2 क्रेट" required />
 
-    <div id="seller" class="panel">
-      <div class="card">
-        <input id="shopName" placeholder="Mandi / Dukan ka naam (e.g. Faridabad Mandi)" />
-        <input id="shopPhone" type="tel" placeholder="WhatsApp number (10 digit)" />
-        <select id="catSelect">
-          <option value="फल">Fal</option>
-          <option value="सब्ज़ी">Sabzi</option>
+        <div class="row">
+          <div>
+            <label>वज़न (kg)</label>
+            <input type="number" id="weight" placeholder="50" min="1" required />
+          </div>
+          <div>
+            <label>आपका बजट (₹)</label>
+            <input type="number" id="budget" placeholder="250" min="10" required />
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>नाम / दुकान</label>
+            <input type="text" id="name" placeholder="राहुल ट्रेडर्स" required />
+          </div>
+          <div>
+            <label>मोबाइल नंबर</label>
+            <input type="tel" id="phone" placeholder="10 अंक" pattern="[0-9]{10}" maxlength="10" required />
+          </div>
+        </div>
+
+        <label>कब भेजना है?</label>
+        <select id="time">
+          <option value="आज सुबह">आज सुबह</option>
+          <option value="आज दोपहर">आज दोपहर</option>
+          <option value="आज शाम">आज शाम</option>
+          <option value="कल सुबह">कल सुबह</option>
         </select>
-        <input id="itemName" placeholder="Item name (e.g. Amrud, Seb, Pyaz)" />
-        <div class="row-2">
-          <input id="wholesaleRate" type="number" placeholder="Wholesale rate ₹" />
-          <input id="retailRate" type="number" placeholder="Dukan rate ₹" />
-        </div>
-        <div class="row-2">
-          <input id="itemUnit" placeholder="Unit (kilo / peti / crate)" value="kilo" />
-          <input id="itemStock" placeholder="Stock (e.g. 500 kilo)" />
-        </div>
-        <button class="btn-primary" type="button" onclick="saveRate()">Live Rate Update Karein</button>
-      </div>
+
+        <button type="submit" class="btn-primary">✅ लोकेशन के साथ लोड जोड़ें</button>
+      </form>
     </div>
   </div>
 
-  <div class="sheet-backdrop" id="shopSheet" onclick="if(event.target===this) closeSheet()">
-    <div class="sheet" id="sheetContent"></div>
+  <!-- TAB 2: DRIVER MAP & LIST -->
+  <div id="sectionList" class="hidden">
+    <div class="card" style="padding:10px;">
+      <div style="font-size:13px; font-weight:700; margin-bottom:4px;">🗺️ सभी उपलब्ध लोड मैप पर:</div>
+      <div id="driverMap"></div>
+    </div>
+
+    <div class="card" style="padding:10px 12px;">
+      <label style="margin-top:0;">रूट से खोजें (Filter):</label>
+      <input type="text" id="searchInput" placeholder="लिखें: दिल्ली, गुड़गांव, फरीदाबाद..." oninput="renderLoads()" />
+    </div>
+
+    <div class="summary-box">
+      <span>कुल लोड: <b id="totalCount">0</b></span>
+      <span>कुल भाड़ा: <b>₹<span id="totalBudget">0</span></b></span>
+    </div>
+
+    <div id="loadsContainer"></div>
   </div>
+</div>
 
-  <script>
-    const SUPABASE_URL = 'https://tinnpdgnzteoltrysjax.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_x_TWreV14I3daOmV4Un4LA_dkLd0euy';
-    const TABLE = 'live_market_rates';
-    const STORAGE_KEY = 'voice_os_mandi_rates_v2';
+<!-- Free Leaflet Map JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  const STORAGE_KEY = 'loadshare_map_v2';
+  let selectedLat = 28.4089;
+  let selectedLng = 77.3178;
 
-    const seedRates = [
-      { id: 1, shop_name: 'Sharma Fruit Mandi, Faridabad', phone: '919971968060', category: 'फल', item_name: 'Amrud', wholesale_rate: 35, retail_rate: 50, unit: 'kilo', stock: '500 kilo', updated_at: 'Abhi' },
-      { id: 2, shop_name: 'Gupta Fruits, Gurgaon', phone: '919876543210', category: 'फल', item_name: 'Seb', wholesale_rate: 95, retail_rate: 130, unit: 'kilo', stock: '300 kilo', updated_at: 'Abhi' },
-      { id: 3, shop_name: 'NCR Sabzi Arhat', phone: '919811112222', category: 'सब्ज़ी', item_name: 'Tamatar', wholesale_rate: 22, retail_rate: 35, unit: 'kilo', stock: '20 crate', updated_at: 'Abhi' }
+  // Initialize Picker Map (Tab 1)
+  const pickMap = L.map('pickMap').setView([selectedLat, selectedLng], 12);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap'
+  }).addTo(pickMap);
+
+  let pickMarker = L.marker([selectedLat, selectedLng], { draggable: true }).addTo(pickMap);
+
+  function updateCoords(lat, lng, label) {
+    selectedLat = Number(lat.toFixed(5));
+    selectedLng = Number(lng.toFixed(5));
+    pickMarker.setLatLng([selectedLat, selectedLng]);
+    document.getElementById('coordText').textContent =
+      `${label || 'पिन सेट है'}: ${selectedLat}, ${selectedLng}`;
+  }
+
+  pickMap.on('click', function(e) {
+    updateCoords(e.latlng.lat, e.latlng.lng, 'मैप पर चुना गया');
+  });
+
+  pickMarker.on('dragend', function(e) {
+    const pos = e.target.getLatLng();
+    updateCoords(pos.lat, pos.lng, 'पिन सेट है');
+  });
+
+  function getMyLocation() {
+    if (!navigator.geolocation) {
+      alert('आपके फ़ोन ब्राउज़र में GPS सपोर्ट नहीं है। मैप पर टैप करके चुनें।');
+      return;
+    }
+    document.getElementById('coordText').textContent = '⏳ लोकेशन ढूंढी जा रही है...';
+    navigator.geolocation.getCurrentPosition(
+      function(pos) {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        pickMap.setView([lat, lng], 15);
+        updateCoords(lat, lng, '✅ GPS से पकड़ी गई');
+      },
+      function() {
+        document.getElementById('coordText').textContent = 'GPS बंद है या परमिशन नहीं मिली। मैप पर टैप करें।';
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  }
+
+  // Initialize Driver Map (Tab 2)
+  let driverMap = null;
+  let driverMarkersLayer = null;
+
+  function initDriverMap() {
+    if (!driverMap) {
+      driverMap = L.map('driverMap').setView([28.4089, 77.3178], 11);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap'
+      }).addTo(driverMap);
+      driverMarkersLayer = L.layerGroup().addTo(driverMap);
+    }
+    setTimeout(() => driverMap.invalidateSize(), 200);
+  }
+
+  function getLoads() {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+    return [
+      {
+        id: 1,
+        from: 'NIT फरीदाबाद',
+        to: 'कश्मीरी गेट, दिल्ली',
+        item: '3 डिब्बे ऑटो पार्ट्स',
+        weight: 45,
+        budget: 250,
+        name: 'अमित ऑटो',
+        phone: '9876543210',
+        time: 'आज सुबह',
+        lat: 28.3974,
+        lng: 77.3025
+      },
+      {
+        id: 2,
+        from: 'बल्लभगढ़',
+        to: 'नेहरू प्लेस, दिल्ली',
+        item: '2 बोरे हार्डवेयर',
+        weight: 60,
+        budget: 300,
+        name: 'शर्मा हार्डवेयर',
+        phone: '9811122233',
+        time: 'आज सुबह',
+        lat: 28.3408,
+        lng: 77.3266
+      }
     ];
+  }
 
-    let rates = [];
-    let currentCat = 'ALL';
-    let viewMode = 'customer';
-    let editingId = null;
+  function saveLoads(list) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+  }
 
-    function filterMandiOnly(rows) {
-      return (rows || []).filter(r => r.category === 'फल' || r.category === 'सब्ज़ी');
+  function switchTab(tab) {
+    const isAdd = tab === 'add';
+    document.getElementById('tabAdd').classList.toggle('active', isAdd);
+    document.getElementById('tabList').classList.toggle('active', !isAdd);
+    document.getElementById('sectionAdd').classList.toggle('hidden', !isAdd);
+    document.getElementById('sectionList').classList.toggle('hidden', isAdd);
+    if (isAdd) {
+      setTimeout(() => pickMap.invalidateSize(), 200);
+    } else {
+      initDriverMap();
+      renderLoads();
     }
+  }
 
-    function loadLocal() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(seedRates));
-          return [...seedRates];
+  document.getElementById('loadForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const newLoad = {
+      id: Date.now(),
+      from: document.getElementById('from').value.trim(),
+      to: document.getElementById('to').value.trim(),
+      item: document.getElementById('item').value.trim(),
+      weight: Number(document.getElementById('weight').value),
+      budget: Number(document.getElementById('budget').value),
+      name: document.getElementById('name').value.trim(),
+      phone: document.getElementById('phone').value.trim(),
+      time: document.getElementById('time').value,
+      lat: selectedLat,
+      lng: selectedLng
+    };
+    const list = getLoads();
+    list.unshift(newLoad);
+    saveLoads(list);
+    this.reset();
+    alert('लोड मैप लोकेशन के साथ जुड़ गया!');
+    switchTab('list');
+  });
+
+  function deleteLoad(id) {
+    if (!confirm('क्या यह लोड बुक हो गया / हटाना है?')) return;
+    saveLoads(getLoads().filter(item => item.id !== id));
+    renderLoads();
+  }
+
+  function renderLoads() {
+    const query = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+    const filtered = getLoads().filter(l =>
+      l.from.toLowerCase().includes(query) ||
+      l.to.toLowerCase().includes(query) ||
+      l.item.toLowerCase().includes(query)
+    );
+
+    const totalBudget = filtered.reduce((sum, l) => sum + Number(l.budget || 0), 0);
+    document.getElementById('totalCount').textContent = filtered.length;
+    document.getElementById('totalBudget').textContent = totalBudget;
+
+    // Update map markers
+    if (driverMap && driverMarkersLayer) {
+      driverMarkersLayer.clearLayers();
+      const bounds = [];
+      filtered.forEach(l => {
+        if (l.lat && l.lng) {
+          const marker = L.marker([l.lat, l.lng]).bindPopup(
+            `<b>${l.from} ➔ ${l.to}</b><br>₹${l.budget} • ${l.item} (${l.weight}kg)<br><a href="https://www.google.com/maps?q=${l.lat},${l.lng}" target="_blank">Google Maps में खोलें</a>`
+          );
+          driverMarkersLayer.addLayer(marker);
+          bounds.push([l.lat, l.lng]);
         }
-        return filterMandiOnly(JSON.parse(raw));
-      } catch (_) {
-        return [...seedRates];
+      });
+      if (bounds.length > 0) {
+        driverMap.fitBounds(bounds, { padding: [30, 30], maxZoom: 13 });
       }
     }
 
-    function saveLocal(rows) {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(filterMandiOnly(rows)));
-      } catch (_) {}
+    const container = document.getElementById('loadsContainer');
+    if (filtered.length === 0) {
+      container.innerHTML = '<div class="empty">इस रूट पर अभी कोई लोड नहीं है।</div>';
+      return;
     }
 
-    async function trySupabaseFetch() {
-      try {
-        const url = `${SUPABASE_URL}/rest/v1/${TABLE}?select=*&category=in.(%E0%A4%AB%E0%A4%B2,%E0%A4%B8%E0%A4%AC%E0%A5%8D%E0%A4%9C%E0%A4%BC%E0%A5%80)&order=updated_at.desc`;
-        const res = await fetch(url, {
-          headers: {
-            apikey: SUPABASE_KEY,
-            Authorization: `Bearer ${SUPABASE_KEY}`
-          }
-        });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-        if (Array.isArray(data) && data.length) {
-          rates = filterMandiOnly(data);
-          saveLocal(rates);
-          document.getElementById('syncStatus').textContent = 'Supabase LIVE sync chalu (Fal & Sabzi)';
-          renderBoard();
-          return;
-        }
-      } catch (_) {}
-      rates = loadLocal();
-      document.getElementById('syncStatus').textContent = 'Local Mandi mode (Rate Update turant kaam karega)';
-      renderBoard();
-    }
-
-    async function trySupabaseSave(payload) {
-      try {
-        const endpoint = editingId
-          ? `${SUPABASE_URL}/rest/v1/${TABLE}?id=eq.${encodeURIComponent(editingId)}`
-          : `${SUPABASE_URL}/rest/v1/${TABLE}`;
-        const res = await fetch(endpoint, {
-          method: editingId ? 'PATCH' : 'POST',
-          headers: {
-            apikey: SUPABASE_KEY,
-            Authorization: `Bearer ${SUPABASE_KEY}`,
-            'Content-Type': 'application/json',
-            Prefer: 'return=representation'
-          },
-          body: JSON.stringify(payload)
-        });
-        if (!res.ok) return false;
-        return true;
-      } catch (_) {
-        return false;
-      }
-    }
-
-    function setViewMode(mode) {
-      viewMode = mode;
-      document.getElementById('modeCustomer').classList.toggle('active', mode === 'customer');
-      document.getElementById('modeShopkeeper').classList.toggle('active', mode === 'shopkeeper');
-      renderBoard();
-    }
-
-    function switchTab(tabId) {
-      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-      document.getElementById(tabId).classList.add('active');
-      document.getElementById('tabBoardBtn').classList.toggle('active', tabId === 'board');
-      document.getElementById('tabSellerBtn').classList.toggle('active', tabId === 'seller');
-      if (tabId === 'board') renderBoard();
-    }
-
-    function setCat(cat, btn) {
-      currentCat = cat;
-      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
-      if (btn) btn.classList.add('active');
-      renderBoard();
-    }
-
-    async function saveRate() {
-      const shop_name = document.getElementById('shopName').value.trim();
-      const digits = document.getElementById('shopPhone').value.replace(/\D/g, '');
-      const phone = digits.length === 10 ? '91' + digits : (digits || '919971968060');
-      const category = document.getElementById('catSelect').value;
-      const item_name = document.getElementById('itemName').value.trim();
-      const wholesale_rate = Number(document.getElementById('wholesaleRate').value) || Number(document.getElementById('retailRate').value);
-      const retail_rate = Number(document.getElementById('retailRate').value) || wholesale_rate;
-      const unit = document.getElementById('itemUnit').value.trim() || 'kilo';
-      const stock = document.getElementById('itemStock').value.trim() || 'Available';
-
-      if (!shop_name || !item_name || (!wholesale_rate && !retail_rate)) {
-        alert('Mandi/dukan ka naam, item aur rate bharein.');
-        return;
-      }
-
-      const payload = {
-        shop_name,
-        phone,
-        category,
-        item_name,
-        wholesale_rate,
-        retail_rate,
-        unit,
-        stock,
-        updated_at: new Date().toISOString()
-      };
-
-      const synced = await trySupabaseSave(payload);
-      if (synced) {
-        await trySupabaseFetch();
-        alert('Live mandi rate update ho gaya!');
-      } else {
-        const localRow = Object.assign({}, payload, { id: editingId || Date.now() });
-        const next = loadLocal().filter(x => String(x.id) !== String(localRow.id));
-        next.unshift(localRow);
-        saveLocal(next);
-        rates = next;
-        renderBoard();
-        alert('Rate board mein update ho gaya (local save).');
-      }
-
-      editingId = null;
-      switchTab('board');
-    }
-
-    function openShopDetail(id) {
-      const r = rates.find(x => String(x.id) === String(id));
-      if (!r) return;
-      const margin = (Number(r.retail_rate) || 0) - (Number(r.wholesale_rate) || 0);
-      const activeRate = viewMode === 'shopkeeper' ? r.wholesale_rate : r.retail_rate;
-      const msg = encodeURIComponent(`📦 *Mandi Order*\nShop: ${r.shop_name}\nItem: ${r.item_name}\nRate: ₹${activeRate}/${r.unit}`);
-
-      document.getElementById('sheetContent').innerHTML = `
-        <h3>🏪 ${r.shop_name}</h3>
-        <p><strong>Item:</strong> ${r.item_name} (${r.category === 'फल' ? 'Fal' : 'Sabzi'})</p>
-        <p><strong>Wholesale rate:</strong> ₹${r.wholesale_rate}/${r.unit}</p>
-        <p><strong>Dukan rate:</strong> ₹${r.retail_rate}/${r.unit}</p>
-        <p><strong>Margin:</strong> ₹${margin}/${r.unit}</p>
-        <p><strong>Stock:</strong> ${r.stock}</p>
-        <p><strong>Phone:</strong> ${r.phone}</p>
-        <div class="sheet-actions">
-          <a class="sheet-btn btn-wa" style="text-align:center;text-decoration:none;" href="https://wa.me/${r.phone}?text=${msg}" target="_blank">WhatsApp Order</a>
-          <button class="sheet-btn btn-edit" type="button" onclick="editItem('${r.id}')">Badlein</button>
-          <button class="sheet-btn btn-close" type="button" onclick="closeSheet()">Band</button>
+    container.innerHTML = filtered.map(l => {
+      const waText = encodeURIComponent(
+        `नमस्ते ${l.name}, मुझे आपका लोड (${l.from} से ${l.to}, बजट ₹${l.budget}) उठाना है।`
+      );
+      const mapUrl = `https://www.google.com/maps/dir/?api=1&destination=${l.lat},${l.lng}`;
+      return `
+        <div class="card">
+          <div class="load-header">
+            <span class="route-badge">${l.from} ➔ ${l.to}</span>
+            <span class="budget">₹${l.budget}</span>
+          </div>
+          <div class="meta"><b>सामान:</b> ${l.item} (${l.weight} kg)</div>
+          <div class="meta"><b>समय:</b> ${l.time} &nbsp;|&nbsp; <b>दुकान:</b> ${l.name}</div>
+          <div class="actions">
+            <a class="btn-nav" href="${mapUrl}" target="_blank">🧭 रास्ता देखें</a>
+            <a class="btn-call" href="tel:${l.phone}">📞 कॉल</a>
+            <a class="btn-wa" href="https://wa.me/91${l.phone}?text=${waText}" target="_blank">💬 WA</a>
+            <button class="btn-del" onclick="deleteLoad(${l.id})">हो गया</button>
+          </div>
         </div>
       `;
-      document.getElementById('shopSheet').classList.add('open');
-    }
+    }).join('');
+  }
 
-    function closeSheet() {
-      document.getElementById('shopSheet').classList.remove('open');
-    }
+  if (!localStorage.getItem(STORAGE_KEY)) saveLoads(getLoads());
+</script>
 
-    function editItem(id) {
-      const r = rates.find(x => String(x.id) === String(id));
-      if (!r) return;
-      editingId = r.id;
-      closeSheet();
-      document.getElementById('shopName').value = r.shop_name || '';
-      document.getElementById('shopPhone').value = String(r.phone || '').replace(/^91/, '');
-      document.getElementById('catSelect').value = r.category === 'सब्ज़ी' ? 'सब्ज़ी' : 'फल';
-      document.getElementById('itemName').value = r.item_name || '';
-      document.getElementById('wholesaleRate').value = r.wholesale_rate || '';
-      document.getElementById('retailRate').value = r.retail_rate || '';
-      document.getElementById('itemUnit').value = r.unit || 'kilo';
-      document.getElementById('itemStock').value = r.stock || '';
-      switchTab('seller');
-    }
-
-    function renderBoard() {
-      const q = document.getElementById('searchBox').value.trim().toLowerCase();
-      const list = filterMandiOnly(rates).filter(r => {
-        const catOk = currentCat === 'ALL' || r.category === currentCat;
-        const qOk = !q || String(r.item_name || '').toLowerCase().includes(q);
-        return catOk && qOk;
-      });
-
-      const el = document.getElementById('rateList');
-      if (!list.length) {
-        el.innerHTML = '<div class="card">Is filter mein koi fal/sabzi rate nahi mila.</div>';
-        return;
-      }
-
-      el.innerHTML = list.map(r => {
-        const priceHtml = viewMode === 'shopkeeper'
-          ? `<div class="ws-val">Wholesale ₹${r.wholesale_rate}/${r.unit}</div><div class="retail-val">Dukan ₹${r.retail_rate}/${r.unit}</div>`
-          : `<div class="retail-val">₹${r.retail_rate}/${r.unit}</div>`;
-
-        return `
-          <button class="rate-row" type="button" onclick="openShopDetail('${r.id}')">
-            <div><span class="item-title">${r.item_name}</span><span class="live-tag">● LIVE</span></div>
-            <div class="price-pill">${priceHtml}</div>
-          </button>
-        `;
-      }).join('');
-    }
-
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (SpeechRecognition) {
-      const rec = new SpeechRecognition();
-      rec.lang = 'hi-IN';
-      const micBtn = document.getElementById('micBtn');
-      rec.onstart = () => micBtn.classList.add('listening');
-      rec.onend = () => micBtn.classList.remove('listening');
-      rec.onresult = (e) => {
-        const spoken = e.results[0][0].transcript;
-        if (/wholesale|mandi|holsale/i.test(spoken)) setViewMode('shopkeeper');
-        else if (/dukan|grahak/i.test(spoken)) setViewMode('customer');
-        document.getElementById('searchBox').value = spoken.replace(/rate|bhav|dikhao|ka|ke|wholesale|dukan|mandi/gi, '').trim();
-        renderBoard();
-      };
-      micBtn.onclick = () => rec.start();
-    }
-
-    rates = loadLocal();
-    renderBoard();
-    trySupabaseFetch();
-    setInterval(trySupabaseFetch, 15000);
-  </script>
 </body>
 </html>
